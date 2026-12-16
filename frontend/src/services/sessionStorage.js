@@ -6,6 +6,9 @@ import { QUESTION_BANK } from '../data/questionBank';
 export const SESSIONS_STORAGE_KEY = 'prepforge_mock_sessions';
 export const SESSION_SCHEMA_VERSION = 2;
 export const VALID_SESSION_STATUSES = ['in-progress', 'paused', 'completed'];
+export const VALID_DIFFICULTIES = ['easy', 'medium', 'hard'];
+export const MAX_ADDITIONAL_INSTRUCTIONS_LENGTH = 300;
+export const MAX_CUSTOM_ROUND_NAME_LENGTH = 80;
 
 export const ALLOWED_STATUS_TRANSITIONS = Object.freeze({
   'in-progress': ['in-progress', 'paused', 'completed'],
@@ -187,6 +190,49 @@ function mapLegacySummaryToEvaluation(summary, overallScore) {
   };
 }
 
+export function sanitizeRoundTypes(roundTypes) {
+  if (!Array.isArray(roundTypes)) {
+    return ['TR'];
+  }
+
+  const seen = new Set();
+  const sanitized = [];
+  for (const raw of roundTypes) {
+    if (typeof raw !== 'string') continue;
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    sanitized.push(trimmed);
+  }
+
+  return sanitized.length > 0 ? sanitized : ['TR'];
+}
+
+export function sanitizeCustomRoundName(customRoundName, roundTypes = []) {
+  if (!Array.isArray(roundTypes) || !roundTypes.includes('Custom')) {
+    return '';
+  }
+  if (typeof customRoundName !== 'string') return '';
+  return customRoundName.trim().slice(0, MAX_CUSTOM_ROUND_NAME_LENGTH);
+}
+
+export function sanitizeDifficulty(difficulty) {
+  if (typeof difficulty === 'string') {
+    const normalized = difficulty.trim().toLowerCase();
+    if (VALID_DIFFICULTIES.includes(normalized)) {
+      return normalized;
+    }
+  }
+  return 'medium';
+}
+
+export function sanitizeAdditionalInstructions(text) {
+  if (typeof text !== 'string') return '';
+  return text.trim().slice(0, MAX_ADDITIONAL_INSTRUCTIONS_LENGTH);
+}
+
 export function sanitizeSessionRecord(record) {
   if (!record || typeof record !== 'object' || Array.isArray(record) || isBrowserFile(record)) {
     return null;
@@ -241,6 +287,9 @@ export function sanitizeSessionRecord(record) {
     ...(record.answersById && typeof record.answersById === 'object' ? record.answersById : {}),
   };
 
+  const safeRoundTypes = sanitizeRoundTypes(record.roundTypes);
+  const safeCustomRoundName = sanitizeCustomRoundName(record.customRoundName, safeRoundTypes);
+
   const safeRecord = {
     id: record.id.trim(),
     targetRole:
@@ -252,6 +301,10 @@ export function sanitizeSessionRecord(record) {
       typeof record.interviewType === 'string' && record.interviewType.trim()
         ? record.interviewType.trim()
         : 'Technical mock interview',
+    roundTypes: safeRoundTypes,
+    customRoundName: safeCustomRoundName,
+    difficulty: sanitizeDifficulty(record.difficulty),
+    additionalInstructions: sanitizeAdditionalInstructions(record.additionalInstructions),
     date:
       typeof record.date === 'string' && record.date.trim()
         ? record.date

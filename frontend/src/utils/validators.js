@@ -3,6 +3,8 @@
  */
 
 export const MAX_DOCUMENT_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_ADDITIONAL_INSTRUCTIONS_LENGTH = 300;
+export const VALID_DIFFICULTIES = ['easy', 'medium', 'hard'];
 
 const ACCEPTED_MIME_TYPES = new Set([
   'application/pdf',
@@ -131,17 +133,93 @@ export function validateTargetRole(role) {
 }
 
 /**
+ * Validates selected interview rounds and optional custom round label.
+ * At least one round must be chosen, and 'Custom' requires a non-empty custom name.
+ * @param {string[]} selectedRounds
+ * @param {string} [customRoundName]
+ * @returns {string}
+ */
+export function validateRoundTypes(selectedRounds, customRoundName = '') {
+  if (!Array.isArray(selectedRounds) || selectedRounds.length === 0) {
+    return 'Select at least one interview round.';
+  }
+
+  const nonEmptyRounds = selectedRounds.filter(
+    (item) => typeof item === 'string' && item.trim().length > 0
+  );
+  if (nonEmptyRounds.length === 0) {
+    return 'Select at least one interview round.';
+  }
+
+  if (nonEmptyRounds.includes('Custom')) {
+    const trimmedCustom = (customRoundName || '').trim();
+    if (!trimmedCustom) return 'Enter a name for the custom interview round.';
+    if (trimmedCustom.length < 2) {
+      return 'Custom round name must be at least 2 characters.';
+    }
+  }
+
+  return '';
+}
+
+/**
+ * Resolves UI round selections (replacing 'Custom' with the user-entered label)
+ * into a deduplicated array of round type strings suitable for backend APIs.
+ * @param {string[]} selectedRounds
+ * @param {string} [customRoundName]
+ * @returns {string[]}
+ */
+export function resolveRoundTypes(selectedRounds = [], customRoundName = '') {
+  if (!Array.isArray(selectedRounds)) return [];
+  const resolved = [];
+  const seen = new Set();
+
+  for (const rawItem of selectedRounds) {
+    if (typeof rawItem !== 'string') continue;
+    const item = rawItem.trim();
+    if (!item) continue;
+    const finalLabel = item === 'Custom' ? (customRoundName || '').trim() : item;
+    if (!finalLabel) continue;
+    const key = finalLabel.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    resolved.push(finalLabel);
+  }
+
+  return resolved;
+}
+
+/**
+ * Validates interview difficulty level ('easy' | 'medium' | 'hard').
+ * @param {string} difficulty
+ * @returns {string}
+ */
+export function validateDifficulty(difficulty) {
+  if (!VALID_DIFFICULTIES.includes(difficulty)) {
+    return 'Select a valid difficulty level.';
+  }
+  return '';
+}
+
+/**
+ * Validates optional additional preparation instructions (max 300 chars).
+ * Empty strings are always valid.
+ * @param {string} text
+ * @returns {string}
+ */
+export function validateAdditionalInstructions(text) {
+  if (!text) return '';
+  if (typeof text !== 'string') return 'Preparation instructions must be text.';
+  if (text.length > MAX_ADDITIONAL_INSTRUCTIONS_LENGTH) {
+    return `Preparation instructions cannot exceed ${MAX_ADDITIONAL_INSTRUCTIONS_LENGTH} characters.`;
+  }
+  return '';
+}
+
+/**
  * Validates the Interview Setup configuration.
- * Only Resume and Target Role are mandatory; Job Description, Company Name,
- * and GitHub project URL are optional and never block submission when empty.
- * @param {{
- *   resumeFile?: object | null,
- *   targetRole?: string,
- *   githubUrl?: string,
- *   jobDescriptionMode?: 'file' | 'text',
- *   jobDescriptionFile?: object | null,
- * }} config
- * @returns {{ valid: boolean, errors: Record<string, string>, missingRequirements: string[] }}
+ * Mandatory: Resume, Target Role, Round Types (>= 1), Difficulty.
+ * Optional: Job Description, Company Name, GitHub URL, Additional Instructions.
  */
 export function validateInterviewSetup(config = {}) {
   const errors = {};
@@ -162,6 +240,25 @@ export function validateInterviewSetup(config = {}) {
   if (roleError) {
     errors.targetRole = roleError;
     missingRequirements.push('Target role');
+  }
+
+  const roundsToValidate =
+    config.selectedRounds !== undefined ? config.selectedRounds : config.roundTypes;
+  const roundsError = validateRoundTypes(roundsToValidate, config.customRoundName);
+  if (roundsError) {
+    errors.roundTypes = roundsError;
+    missingRequirements.push('Interview round');
+  }
+
+  const difficultyToValidate = config.difficulty !== undefined ? config.difficulty : 'medium';
+  const difficultyError = validateDifficulty(difficultyToValidate);
+  if (difficultyError) {
+    errors.difficulty = difficultyError;
+  }
+
+  const instructionsError = validateAdditionalInstructions(config.additionalInstructions || '');
+  if (instructionsError) {
+    errors.additionalInstructions = instructionsError;
   }
 
   if (config.jobDescriptionMode === 'file' && config.jobDescriptionFile) {

@@ -15,6 +15,7 @@ export function JobDescriptionInput({
   onTextChange,
   error = '',
   onValidationError,
+  embedded = false,
 }) {
   const hasInactiveText = mode === 'file' && Boolean(text.trim());
   const hasInactiveFile = mode === 'text' && Boolean(file);
@@ -79,6 +80,29 @@ export function JobDescriptionInput({
     },
   ];
 
+  const tabsBlock = (
+    <Tabs
+      ariaLabel="Job description input method"
+      activeId={mode}
+      onChange={onModeChange}
+      items={tabItems}
+    />
+  );
+
+  if (embedded) {
+    return (
+      <div className="space-y-3">
+        <div>
+          <p className="text-sm font-medium text-ink">Job description</p>
+          <p className="mt-0.5 text-xs text-ink-secondary">
+            Upload a PDF/DOCX posting or paste text to align prompts with role requirements.
+          </p>
+        </div>
+        {tabsBlock}
+      </div>
+    );
+  }
+
   return (
     <Card padding="md">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
@@ -94,12 +118,7 @@ export function JobDescriptionInput({
         </Badge>
       </div>
 
-      <Tabs
-        ariaLabel="Job description input method"
-        activeId={mode}
-        onChange={onModeChange}
-        items={tabItems}
-      />
+      {tabsBlock}
     </Card>
   );
 }

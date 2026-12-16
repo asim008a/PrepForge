@@ -4,7 +4,11 @@ import {
   createSessionRecord,
   getSessionRecordById,
   hasSessionId,
+  sanitizeAdditionalInstructions,
+  sanitizeCustomRoundName,
+  sanitizeDifficulty,
   sanitizeMaterialsUsed,
+  sanitizeRoundTypes,
 } from './sessionStorage';
 
 function wait(ms) {
@@ -33,9 +37,20 @@ export async function createPreparedSession(payload) {
     throw new Error('Unable to prepare interview session. Please verify your setup and try again.');
   }
 
+  const inputRounds =
+    payload?.selectedRounds !== undefined ? payload.selectedRounds : payload?.roundTypes;
+
+  const normalizedDifficulty =
+    typeof payload?.difficulty === 'string' ? payload.difficulty : 'medium';
+
   const validation = validateInterviewSetup({
     resumeFile: payload?.resumeFile,
     targetRole: payload?.targetRole,
+    selectedRounds: inputRounds,
+    roundTypes: inputRounds,
+    customRoundName: payload?.customRoundName,
+    difficulty: normalizedDifficulty,
+    additionalInstructions: payload?.additionalInstructions,
     githubUrl: payload?.githubUrl,
     jobDescriptionMode: payload?.jobDescriptionMode,
     jobDescriptionFile: payload?.jobDescriptionFile,
@@ -68,11 +83,18 @@ export async function createPreparedSession(payload) {
     githubUrl: (payload.githubUrl || '').trim(),
   });
 
+  const sanitizedRounds = sanitizeRoundTypes(inputRounds);
+  const sanitizedCustomRound = sanitizeCustomRoundName(payload?.customRoundName, sanitizedRounds);
+
   const session = {
     id: sessionId,
     targetRole: (payload.targetRole || '').trim(),
     companyName: (payload.companyName || '').trim(),
     interviewType: 'Technical mock interview',
+    roundTypes: sanitizedRounds,
+    customRoundName: sanitizedCustomRound,
+    difficulty: sanitizeDifficulty(normalizedDifficulty),
+    additionalInstructions: sanitizeAdditionalInstructions(payload.additionalInstructions),
     date: nowIso.slice(0, 10),
     createdAt: nowIso,
     updatedAt: nowIso,

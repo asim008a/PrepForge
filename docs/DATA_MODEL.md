@@ -53,6 +53,10 @@ prepforge_mock_sessions
 | | `targetRole` | `string` | Default `'Software Engineer'` | Mandatory candidate role title. |
 | | `companyName` | `string` | Optional, default `''` | Optional target company framing. |
 | | `interviewType` | `string` | Default `'Technical mock interview'` | Session mode label. |
+| **Config** | `roundTypes` | `string[]` | Required (`>= 1` entries, default `['TR']` on legacy records) | Selected interview round types (`'HR'`, `'TR'`, `'MR'`, `'Custom'`). |
+| | `customRoundName` | `string` | Required (`>= 2` chars) when `'Custom'` in `roundTypes`, else `''` | User-defined custom round label preserved alongside standard `roundTypes`. |
+| | `difficulty` | `'easy' \| 'medium' \| 'hard'` | Default `'medium'` | Interview depth setting calibrated at setup; future AI prompt input. |
+| | `additionalInstructions` | `string` | Optional, max `300` chars, default `''` | Candidate preparation focus notes passed as future AI generation context. |
 | | `date` | `string` | `YYYY-MM-DD` or ISO timestamp | Display date for lists and headers. |
 | | `createdAt` | `string` | ISO-8601 timestamp or `''` | Session creation timestamp. |
 | | `updatedAt` | `string` | ISO-8601 timestamp or `''` | Last state mutation timestamp. |
@@ -126,7 +130,7 @@ SessionRecord (1)
 | Current Frontend Service Call | Planned FastAPI Endpoint | Target MongoDB Collection(s) |
 | :--- | :--- | :--- |
 | `getDashboardOverview()` | `GET /api/v1/dashboard/overview` | `sessions`, `skill_recommendations` |
-| `createPreparedSession(payload)` | `POST /api/v1/sessions` (multipart / JSON) | `sessions`, `documents` |
+| `createPreparedSession(payload)` | `POST /api/v1/sessions` (multipart / JSON) | `sessions`, `documents` (accepts `targetRole`, `roundTypes`, `customRoundName`, `difficulty`, optional `additionalInstructions`, `companyName`, `githubUrl`, Resume & optional JD inputs to drive future AI question generation. Future backend resume parsing will detect repository URLs inside resumes and display the GitHub recommendation conditionally.) |
 | `getInterviewSession(sessionId)` | `GET /api/v1/sessions/{sessionId}` | `sessions` |
 | `getInterviewQuestions(session)` | `GET /api/v1/sessions/{sessionId}/questions` | `sessions`, `questions` |
 | `saveSessionAnswer(...)` | `PUT /api/v1/sessions/{sessionId}/answers/{questionId}` | `sessions` |

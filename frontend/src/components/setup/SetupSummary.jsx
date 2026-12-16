@@ -38,6 +38,10 @@ function SummaryRow({ label, statusText, isReady, isRequired = false }) {
 export function SetupSummary({
   resumeFile,
   resolvedTargetRole,
+  roundTypes = [],
+  customRoundName = '',
+  difficulty = 'medium',
+  additionalInstructions = '',
   jobDescriptionMode,
   jobDescriptionFile,
   jobDescriptionText,
@@ -50,6 +54,19 @@ export function SetupSummary({
 }) {
   const hasResume = Boolean(resumeFile);
   const hasRole = Boolean(resolvedTargetRole && resolvedTargetRole.trim().length >= 2);
+  const trimmedCustomRound = (customRoundName || '').trim();
+  const formattedRounds = Array.isArray(roundTypes)
+    ? roundTypes.map((r) => (r === 'Custom' ? trimmedCustomRound || 'Custom' : r))
+    : [];
+  const hasRounds =
+    Array.isArray(roundTypes) &&
+    roundTypes.length > 0 &&
+    (!roundTypes.includes('Custom') || trimmedCustomRound.length >= 2);
+  const formattedDifficulty =
+    typeof difficulty === 'string' && difficulty
+      ? difficulty.charAt(0).toUpperCase() + difficulty.slice(1)
+      : 'Medium';
+  const trimmedInstructions = (additionalInstructions || '').trim();
 
   let jdStatus = 'Not provided';
   let hasJd = false;
@@ -95,7 +112,8 @@ export function SetupSummary({
             Continue to interview
           </Button>
           <p className="text-center text-xs text-ink-muted">
-            Resume and target role are required. Optional inputs never block continuation.
+            Resume, target role, interview round, and difficulty are required. Optional inputs never
+            block continuation.
           </p>
         </div>
       }
@@ -118,6 +136,22 @@ export function SetupSummary({
           statusText={hasRole ? resolvedTargetRole.trim() : 'Select or enter a target role'}
         />
         <SummaryRow
+          label="Interview rounds"
+          isRequired
+          isReady={hasRounds}
+          statusText={
+            formattedRounds.length > 0
+              ? formattedRounds.join(' + ')
+              : 'Select at least one interview round'
+          }
+        />
+        <SummaryRow
+          label="Difficulty"
+          isRequired
+          isReady={Boolean(difficulty)}
+          statusText={formattedDifficulty}
+        />
+        <SummaryRow
           label="Job description"
           isReady={hasJd}
           statusText={jdStatus}
@@ -131,6 +165,15 @@ export function SetupSummary({
           label="GitHub repository"
           isReady={Boolean(trimmedGithub)}
           statusText={trimmedGithub || 'Not linked'}
+        />
+        <SummaryRow
+          label="Focus instructions"
+          isReady={Boolean(trimmedInstructions)}
+          statusText={
+            trimmedInstructions
+              ? `Added (${trimmedInstructions.length} / 300 chars)`
+              : 'None provided'
+          }
         />
       </ul>
     </Card>
