@@ -17,6 +17,7 @@ const SIZE_CLASSES = {
 
 export const Button = forwardRef(function Button(
   {
+    as: Component = 'button',
     variant = 'primary',
     size = 'md',
     loading = false,
@@ -31,17 +32,20 @@ export const Button = forwardRef(function Button(
   ref
 ) {
   const isDisabled = disabled || loading;
+  const isNativeButton = Component === 'button';
 
   return (
-    <button
+    <Component
       ref={ref}
-      type={type}
-      disabled={isDisabled}
+      type={isNativeButton ? type : undefined}
+      disabled={isNativeButton ? isDisabled : undefined}
+      aria-disabled={!isNativeButton && isDisabled ? 'true' : undefined}
       aria-busy={loading || undefined}
       className={[
         'inline-flex items-center justify-center font-medium transition-colors whitespace-nowrap select-none',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-        'disabled:opacity-50 disabled:cursor-not-allowed',
+        isNativeButton ? 'disabled:opacity-50 disabled:cursor-not-allowed' : '',
+        !isNativeButton && isDisabled ? 'pointer-events-none opacity-50' : '',
         VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
         SIZE_CLASSES[size] || SIZE_CLASSES.md,
         className,
@@ -53,7 +57,11 @@ export const Button = forwardRef(function Button(
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
       ) : (
-        leftIcon && <span className="inline-flex shrink-0" aria-hidden="true">{leftIcon}</span>
+        leftIcon && (
+          <span className="inline-flex shrink-0" aria-hidden="true">
+            {leftIcon}
+          </span>
+        )
       )}
       <span>{children}</span>
       {!loading && rightIcon && (
@@ -61,6 +69,6 @@ export const Button = forwardRef(function Button(
           {rightIcon}
         </span>
       )}
-    </button>
+    </Component>
   );
 });

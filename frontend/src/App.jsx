@@ -1,58 +1,44 @@
-import { Link, Route, Routes } from 'react-router-dom';
-import { useDocumentTitle } from './hooks/useDocumentTitle';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { PublicLayout } from './layouts/PublicLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { AppLayout } from './layouts/AppLayout';
 import { InterviewLayout } from './layouts/InterviewLayout';
 import { Card } from './components/ui/Card';
 import { Badge } from './components/ui/Badge';
+import { Button } from './components/ui/Button';
+import { Input } from './components/ui/Input';
+import { LandingPage } from './pages/LandingPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { RegisterPage } from './pages/auth/RegisterPage';
+import { DashboardPage } from './pages/app/DashboardPage';
+import { InterviewSetupPage } from './pages/app/InterviewSetupPage';
+import { InterviewRoomPage } from './pages/app/InterviewRoomPage';
+import { InterviewResultsPage } from './pages/app/InterviewResultsPage';
 import { Phase2UiShowcase } from './dev/Phase2UiShowcase';
 
-const ROUTE_LINKS = [
-  { path: '/', label: 'Landing' },
-  { path: '/login', label: 'Login' },
-  { path: '/register', label: 'Register' },
-  { path: '/dashboard', label: 'Dashboard' },
-  { path: '/setup', label: 'Interview Setup' },
-  { path: '/interview/sess-104', label: 'Interview Room' },
-  { path: '/results/sess-104', label: 'Interview Results' },
-  { path: '/ui-preview', label: 'UI Showcase' },
-];
-
-function PlaceholderContent({ title, routePath, layoutName, description }) {
-  useDocumentTitle(title);
-
+function RouteErrorBoundary({ children, ...props }) {
+  const location = useLocation();
   return (
-    <div className="mx-auto max-w-3xl py-4">
-      <Card padding="lg">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-          <Badge tone="cobalt">{layoutName}</Badge>
-          <span className="rounded-full bg-surface-muted px-3 py-1 font-mono text-xs text-ink-secondary">
-            {routePath}
-          </span>
-        </div>
+    <ErrorBoundary key={location.pathname} {...props}>
+      {children}
+    </ErrorBoundary>
+  );
+}
 
-        <div className="mt-5 max-w-prose">
-          <h2 className="text-xl font-semibold tracking-tight text-ink">{title}</h2>
-          <p className="mt-2 text-sm text-ink-secondary">{description}</p>
-        </div>
-
-        <nav aria-label="Placeholder route index" className="mt-6 border-t border-border pt-5">
-          <p className="text-xs font-medium text-ink-muted">Configured routes</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {ROUTE_LINKS.map((item) => (
-              <li key={item.path}>
-                <Link
-                  to={item.path}
-                  className="inline-flex items-center rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </Card>
+function LayoutDemoBackLink({ dark = false }) {
+  return (
+    <div className="mt-4">
+      <Button
+        as={Link}
+        to="/ui-preview"
+        variant={dark ? 'ghost' : 'secondary'}
+        size="sm"
+        className={dark ? 'border border-booth-border text-booth-ink hover:bg-booth-surface' : ''}
+      >
+        Back to Phase 2 showcase
+      </Button>
     </div>
   );
 }
@@ -60,36 +46,40 @@ function PlaceholderContent({ title, routePath, layoutName, description }) {
 export function App() {
   return (
     <Routes>
+      {/* Public routes */}
       <Route element={<PublicLayout />}>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/ui-preview" element={<Phase2UiShowcase />} />
         <Route
-          path="/"
+          path="/layout-preview/public"
           element={
             <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-              <PlaceholderContent
-                title="Landing Page"
-                routePath="/"
-                layoutName="PublicLayout"
-                description="Phase 2 layout placeholder. Public landing content will be implemented in Phase 3."
-              />
+              <Card padding="lg">
+                <Badge tone="cobalt">PublicLayout Demo</Badge>
+                <h1 className="mt-3 text-xl font-semibold text-ink">
+                  PublicLayout shell demonstration
+                </h1>
+                <p className="mt-2 max-w-prose text-sm text-ink-secondary">
+                  Demonstrates sticky PublicHeader, expanding main content region, and bottom-anchored
+                  PublicFooter even when page content is short.
+                </p>
+                <LayoutDemoBackLink />
+              </Card>
             </div>
           }
         />
-        <Route path="/ui-preview" element={<Phase2UiShowcase />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
 
+      {/* Auth routes */}
       <Route
         path="/login"
         element={
           <AuthLayout
-            heading="Return to your practice studio"
-            subheading="Pick up saved sessions, review past scorecards, and configure your next loop."
+            heading="Welcome back"
+            subheading="Continue building your interview readiness."
           >
-            <PlaceholderContent
-              title="Login"
-              routePath="/login"
-              layoutName="AuthLayout"
-              description="Phase 2 layout placeholder. Sign-in form will be implemented in Phase 3."
-            />
+            <LoginPage />
           </AuthLayout>
         }
       />
@@ -98,95 +88,126 @@ export function App() {
         path="/register"
         element={
           <AuthLayout
-            heading="Build interview readiness systematically"
-            subheading="Configure role-specific sessions with your resume, target role, and optional project context."
+            heading="Create your account"
+            subheading="Start building a preparation experience around your career goals."
           >
-            <PlaceholderContent
-              title="Registration"
-              routePath="/register"
-              layoutName="AuthLayout"
-              description="Phase 2 layout placeholder. Registration form will be implemented in Phase 3."
-            />
+            <RegisterPage />
           </AuthLayout>
         }
       />
 
       <Route
-        path="/dashboard"
+        path="/layout-preview/auth"
         element={
-          <AppLayout title="Dashboard">
-            <PlaceholderContent
-              title="Dashboard"
-              routePath="/dashboard"
-              layoutName="AppLayout"
-              description="Phase 2 layout placeholder. Readiness charts and session history will be implemented in Phase 4."
-            />
-          </AppLayout>
+          <AuthLayout
+            heading="AuthLayout shell demonstration"
+            subheading="Two-column desktop composition collapsing to a clean single-column mobile form frame."
+          >
+            <Card padding="lg">
+              <Badge tone="cobalt">AuthLayout Demo</Badge>
+              <h2 className="mt-3 text-lg font-semibold text-ink">Sample form container</h2>
+              <div className="mt-4 space-y-4">
+                <Input label="Email address" placeholder="candidate@prepforge.demo" />
+                <Button variant="primary" className="w-full">
+                  Sample primary action
+                </Button>
+              </div>
+              <LayoutDemoBackLink />
+            </Card>
+          </AuthLayout>
         }
       />
+
+      {/* Authenticated workspace routes */}
+      <Route element={<AppLayout />}>
+        <Route
+          path="/dashboard"
+          element={
+            <RouteErrorBoundary homeHref="/" homeLabel="Go to home page">
+              <DashboardPage />
+            </RouteErrorBoundary>
+          }
+        />
+        <Route
+          path="/setup"
+          element={
+            <RouteErrorBoundary homeHref="/dashboard" homeLabel="Back to dashboard">
+              <InterviewSetupPage />
+            </RouteErrorBoundary>
+          }
+        />
+        <Route
+          path="/results/:sessionId"
+          element={
+            <RouteErrorBoundary homeHref="/dashboard" homeLabel="Back to dashboard">
+              <InterviewResultsPage />
+            </RouteErrorBoundary>
+          }
+        />
+      </Route>
 
       <Route
-        path="/setup"
+        path="/layout-preview/app"
         element={
-          <AppLayout title="Interview Setup">
-            <PlaceholderContent
-              title="Interview Setup"
-              routePath="/setup"
-              layoutName="AppLayout"
-              description="Phase 2 layout placeholder. Resume, target role, and optional context inputs will be implemented in Phase 4."
-            />
+          <AppLayout
+            title="AppLayout Demo"
+            headerAction={
+              <Button as={Link} to="/ui-preview" variant="secondary" size="sm">
+                Back to showcase
+              </Button>
+            }
+          >
+            <Card padding="lg">
+              <Badge tone="cobalt">AppLayout Demo</Badge>
+              <h2 className="mt-3 text-lg font-semibold text-ink">
+                Authenticated workspace shell demonstration
+              </h2>
+              <p className="mt-2 max-w-prose text-sm text-ink-secondary">
+                Includes persistent desktop AppSidebar, responsive mobile drawer, contextual
+                AppTopBar title, and optional header action slot.
+              </p>
+              <LayoutDemoBackLink />
+            </Card>
           </AppLayout>
         }
       />
 
-      <Route
-        path="/results/:sessionId"
-        element={
-          <AppLayout title="Interview Results">
-            <PlaceholderContent
-              title="Interview Results"
-              routePath="/results/:sessionId"
-              layoutName="AppLayout"
-              description="Phase 2 layout placeholder. Candidate evaluation dossier will be implemented in Phase 5."
-            />
-          </AppLayout>
-        }
-      />
-
+      {/* Distraction-free interview room routes */}
       <Route
         path="/interview/:sessionId"
         element={
-          <InterviewLayout
-            topBarProps={{
-              sessionTitle: 'Practice session preview',
-              currentStep: 1,
-              totalSteps: 5,
-              formattedTime: '30:00',
-            }}
+          <RouteErrorBoundary
+            variant="dark"
+            homeHref="/dashboard"
+            homeLabel="Back to dashboard"
           >
-            <PlaceholderContent
-              title="Interview Room"
-              routePath="/interview/:sessionId"
-              layoutName="InterviewLayout"
-              description="Phase 2 layout placeholder. Distraction-free acoustic stage will be implemented in Phase 5."
-            />
-          </InterviewLayout>
+            <InterviewRoomPage />
+          </RouteErrorBoundary>
         }
       />
 
       <Route
-        path="*"
+        path="/layout-preview/interview"
         element={
-          <PublicLayout>
-            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-              <PlaceholderContent
-                title="Page Not Found"
-                routePath="*"
-                layoutName="PublicLayout"
-                description="The requested route does not match a PrepForge view."
-              />
-            </div>
-          </PublicLayout>
+          <InterviewLayout
+            topBarProps={{
+              sessionTitle: 'Senior Frontend Engineer — Dark Booth Demo',
+              currentStep: 2,
+              totalSteps: 5,
+              formattedTime: '22:45',
+            }}
+          >
+            <Card variant="booth" padding="lg" className="mx-auto w-full max-w-3xl">
+              <Badge tone="emerald">InterviewLayout Demo</Badge>
+              <h1 className="mt-3 text-xl font-semibold text-booth-ink">
+                Distraction-free dark acoustic booth environment
+              </h1>
+              <p className="mt-2 max-w-prose text-sm text-slate-300">
+                Full-viewport #141923 surface with InterviewTopBar and no main application sidebar.
+              </p>
+              <LayoutDemoBackLink dark />
+            </Card>
+          </InterviewLayout>
         }
       />
     </Routes>

@@ -9,8 +9,8 @@
 
 - **Primary Interface: Light-First Studio Workspace**
   - Preparation platforms involve sustained reading (questions, code snippets, long-form answers, multi-paragraph rubric feedback). A cool-mineral alabaster canvas (`#F5F6F8`) paired with crisp white work surfaces (`#FFFFFF`) and deep slate-navy ink (`#121826`) maximizes contrast without harsh pure-white glare or heavy dark-mode halation.
-- **Contextual Surface Shift: Focused Acoustic Slate (Interview Room Stage)**
-  - Inside the **Interview Room**, the active prompt and audio/recording stage uses a dedicated dark acoustic slate surface (`#141923` / `#1D2432` with `#F8FAFC` ink). This creates an immediate psychological boundary between *preparing/reviewing* and *being in the room*, reducing peripheral visual noise during timed responses while keeping the response editor crisp and readable.
+- **Contextual Surface Shift: Focused Acoustic Slate (Interview Room)**
+  - Inside the **Interview Room** (`InterviewLayout`), the full-viewport shell and active prompt/audio stage use a dedicated dark acoustic slate surface (`#141923` / `#1D2432` with `#F8FAFC` ink). This creates an immediate psychological boundary between *preparing/reviewing* and *being in the room*, reducing peripheral visual noise during timed responses while keeping prompts and controls crisp and readable.
 - **No Global Theme Toggle in Phase 1**: Maintaining one calibrated light-first studio system plus the intentional Interview Room booth surface keeps visual quality consistently high across every screen and chart without split-theme maintenance drift.
 
 ---
@@ -161,7 +161,7 @@ PrepForge uses **border-first structure** instead of soft floating SaaS shadows 
 ### 7.4 Navigation
 - **Public Header**: `64px` height, translucent crisp white (`bg-white/90 backdrop-blur-sm`) with `1px` bottom border. Contains BrandMark, 2–3 direct anchor/route links, `Sign in`, and `Start practicing`.
 - **App Sidebar (`AppLayout`)**: `240px` fixed width on `lg+`, `#FFFFFF` surface with `1px` right border. Primary items: `Dashboard`, `New interview`, plus bottom user profile summary and `Sign out`. Active item uses `#EFF4FF` fill, `#1D4ED8` text and `2px` left accent bar.
-- **Interview Top Bar (`InterviewLayout`)**: `56px` height, `#FFFFFF` or subtle slate bar with clear visual separation: Session title on left, `Question X of Y` + tabular `MM:SS` timer centered, `Pause` & `End session` on right.
+- **Interview Top Bar (`InterviewLayout`)**: `56px` height, dark acoustic booth bar (`#141923` `--color-booth-bg` with `1px` `#2D3748` `--color-booth-border` and `#F8FAFC` ink) for distraction-free contrast inside the Interview Room: compact `BrandMark` + Session title on left, `Question X of Y` + tabular `IBM Plex Mono` `MM:SS` timer centered, `Pause`/`Resume` & `End session` on right.
 
 ### 7.5 File Upload & Document Cards
 File upload controls (`FileUploadField`, `DocumentCard`) must match the workspace's border-first studio aesthetic rather than introducing flashy gradient dropzones:

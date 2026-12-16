@@ -12,6 +12,30 @@ const ACCEPTED_MIME_TYPES = new Set([
 const ACCEPTED_EXTENSIONS = ['.pdf', '.docx'];
 
 /**
+ * Validates a candidate's full name for registration.
+ * @param {string} name
+ * @returns {string}
+ */
+export function validateFullName(name) {
+  const trimmed = (name || '').trim();
+  if (!trimmed) return 'Full name is required.';
+  if (trimmed.length < 2) return 'Please enter a valid full name.';
+  return '';
+}
+
+/**
+ * Validates password confirmation matches the password.
+ * @param {string} password
+ * @param {string} confirmPassword
+ * @returns {string}
+ */
+export function validateConfirmPassword(password, confirmPassword) {
+  if (!confirmPassword) return 'Please confirm your password.';
+  if (confirmPassword !== password) return 'Passwords do not match.';
+  return '';
+}
+
+/**
  * Validates an email address format.
  * @param {string} email
  * @returns {string} Empty string if valid, or descriptive error message.
@@ -95,6 +119,18 @@ export function validateOptionalGitHubUrl(url) {
 }
 
 /**
+ * Validates the mandatory target role selection or custom role entry.
+ * @param {string} role
+ * @returns {string}
+ */
+export function validateTargetRole(role) {
+  const trimmed = (role || '').trim();
+  if (!trimmed) return 'Select or enter a target role.';
+  if (trimmed.length < 2) return 'Target role must be at least 2 characters.';
+  return '';
+}
+
+/**
  * Validates the Interview Setup configuration.
  * Only Resume and Target Role are mandatory; Job Description, Company Name,
  * and GitHub project URL are optional and never block submission when empty.
@@ -122,9 +158,9 @@ export function validateInterviewSetup(config = {}) {
     }
   }
 
-  const trimmedRole = (config.targetRole || '').trim();
-  if (!trimmedRole) {
-    errors.targetRole = 'Select or enter a target role.';
+  const roleError = validateTargetRole(config.targetRole);
+  if (roleError) {
+    errors.targetRole = roleError;
     missingRequirements.push('Target role');
   }
 

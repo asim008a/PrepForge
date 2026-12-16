@@ -52,3 +52,41 @@ export function useTimer(initialSeconds = 1800, options = {}) {
     reset,
   };
 }
+
+/**
+ * Elapsed interview timer hook counting upward in seconds while running.
+ * Cleans up intervals on pause, stop, and component unmount.
+ * @param {number} initialElapsedSeconds
+ * @param {{ autoStart?: boolean }} [options]
+ */
+export function useElapsedTimer(initialElapsedSeconds = 0, options = {}) {
+  const { autoStart = false } = options;
+  const [elapsedSeconds, setElapsedSeconds] = useState(initialElapsedSeconds);
+  const [isRunning, setIsRunning] = useState(autoStart);
+
+  useEffect(() => {
+    if (!isRunning) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isRunning]);
+
+  const start = useCallback(() => setIsRunning(true), []);
+  const pause = useCallback(() => setIsRunning(false), []);
+  const stop = useCallback(() => setIsRunning(false), []);
+  const syncElapsed = useCallback((nextSeconds) => {
+    setElapsedSeconds(Math.max(0, Number(nextSeconds) || 0));
+  }, []);
+
+  return {
+    elapsedSeconds,
+    isRunning,
+    start,
+    pause,
+    stop,
+    syncElapsed,
+  };
+}

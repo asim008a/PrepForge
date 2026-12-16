@@ -7,7 +7,7 @@ export function PublicLayout({ children }) {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-canvas text-ink">
       <PublicHeader isAuthenticated={isAuthenticated} />
       <main className="flex-1">{children ?? <Outlet />}</main>
       <PublicFooter />

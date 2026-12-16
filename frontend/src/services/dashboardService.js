@@ -1,74 +1,78 @@
-/**
- * Mock dashboard service aggregating session history, readiness metrics,
- * trend series, and targeted next-practice recommendations.
- */
+import {
+  DASHBOARD_RECOMMENDATIONS,
+  DASHBOARD_SKILLS_TO_IMPROVE,
+} from '../data/dashboardSamples';
+import { readSessionStore } from './sessionStorage';
 
-import { MOCK_SESSIONS } from '../data/mockSessions';
-
-const SESSIONS_STORAGE_KEY = 'prepforge_mock_sessions';
-
-function simulateDelay(ms = 180) {
+function wait(ms) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-function loadSessions() {
-  try {
-    const raw = window.localStorage.getItem(SESSIONS_STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Use static mock baseline
-  }
-  return MOCK_SESSIONS;
-}
-
-export async function getDashboardOverview() {
-  await simulateDelay();
-  const sessions = loadSessions();
-  const completed = sessions.filter((s) => s.status === 'completed');
-
-  const averageScore =
-    completed.length > 0
+function buildMetrics(sessions) {
+  const completed = sessions.filter((item) => item.status === 'completed');
+  const scored = completed.filter(
+    (item) => item.overallScore !== null && item.overallScore !== undefined && Number.isFinite(item.overallScore)
+  );
+  const averageReadinessScore =
+    scored.length > 0
       ? Math.round(
-          completed.reduce((sum, s) => sum + (s.overallScore || 0), 0) / completed.length
+          scored.reduce((sum, item) => sum + Number(item.overallScore), 0) / scored.length
         )
       : 0;
 
-  const totalMinutes = completed.reduce((sum, s) => sum + (s.durationMinutes || 0), 0);
+  const totalDurationSeconds = sessions.reduce((sum, item) => {
+    const secs = Number(item.durationSeconds || item.elapsedSeconds || 0);
+    return sum + (Number.isFinite(secs) && secs > 0 ? secs : 0);
+  }, 0);
 
-  const latestCompleted = completed[0] || null;
-  const lowestCompetency = latestCompleted?.summary?.priorityGap || 'Trade-off Analysis';
-
-  const trendData = [...completed]
-    .slice(0, 6)
-    .reverse()
-    .map((s) => ({
-      dateLabel: new Date(s.date).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-      }),
-      score: s.overallScore || 0,
-      role: s.targetRole,
-    }));
-
-  const recommendation = {
-    competency: lowestCompetency,
-    currentScore:
-      latestCompleted?.summary?.competencies?.find((c) => c.name === lowestCompetency)?.score ??
-      72,
-    targetTrack: latestCompleted?.track || 'frontend-engineer',
-    rationale: `Your most recent evaluation showed ${lowestCompetency} as the highest-leverage area to strengthen before your next loop.`,
-  };
+  // Include baseline rehearsal time alongside tracked completed/active session durations
+  const trackedHours = totalDurationSeconds / 3600;
+  const preparationHours =
+    sessions.length > 0 ? Number(Math.max(0.1, trackedHours).toFixed(1)) : 0;
 
   return {
-    metrics: {
-      averageScore,
-      completedCount: completed.length,
-      practiceMinutes: totalMinutes,
-      primaryFocus: lowestCompetency,
-    },
-    trendData,
-    competencies: latestCompleted?.summary?.competencies || [],
+    interviewsCompleted: completed.length,
+    averageReadinessScore,
+    preparationHours,
+    skillsRequiringImprovement: sessions.length > 0 ? DASHBOARD_SKILLS_TO_IMPROVE.length : 0,
+  };
+}
+
+export async function getDashboardOverview({
+  simulateEmpty = false,
+  simulateError = false,
+} = {}) {
+  await wait(240);
+
+  if (simulateError) {
+    throw new Error('Unable to load preparation workspace data. Please try again.');
+  }
+
+  if (simulateEmpty) {
+    return {
+      isSampleData: false,
+      storageWarning: '',
+      metrics: {
+        interviewsCompleted: 0,
+        averageReadinessScore: 0,
+        preparationHours: 0,
+        skillsRequiringImprovement: 0,
+      },
+      sessions: [],
+      skillsToImprove: [],
+      recommendations: DASHBOARD_RECOMMENDATIONS,
+    };
+  }
+
+  const store = readSessionStore();
+  const sessions = store.sessions;
+
+  return {
+    isSampleData: true,
+    storageWarning: store.storageWarning,
+    metrics: buildMetrics(sessions),
     sessions,
-    recommendation,
+    skillsToImprove: sessions.length > 0 ? DASHBOARD_SKILLS_TO_IMPROVE : [],
+    recommendations: DASHBOARD_RECOMMENDATIONS,
   };
 }

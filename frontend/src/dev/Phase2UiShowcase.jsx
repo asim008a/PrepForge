@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FolderOpen, Check, ArrowUpRight, FileSearch } from 'lucide-react';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Button } from '../components/ui/Button';
@@ -12,6 +13,12 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Tabs } from '../components/ui/Tabs';
 import { AccordionItem } from '../components/ui/AccordionItem';
 import { Modal } from '../components/ui/Modal';
+import { BrandMark } from '../components/navigation/BrandMark';
+import { PublicHeader } from '../components/navigation/PublicHeader';
+import { PublicFooter } from '../components/navigation/PublicFooter';
+import { AppTopBar } from '../components/navigation/AppTopBar';
+import { AppSidebar } from '../components/navigation/AppSidebar';
+import { InterviewTopBar } from '../components/navigation/InterviewTopBar';
 
 export function Phase2UiShowcase() {
   useDocumentTitle('Phase 2 UI Showcase');
@@ -29,6 +36,13 @@ export function Phase2UiShowcase() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalNotes, setModalNotes] = useState('');
 
+  // Phase 2C state
+  const [previewAuthed, setPreviewAuthed] = useState(false);
+  const [previewSidebarOpen, setPreviewSidebarOpen] = useState(false);
+  const [previewPaused, setPreviewPaused] = useState(false);
+  const [endClicks, setEndClicks] = useState(0);
+  const [logoutClicks, setLogoutClicks] = useState(0);
+
   const toggleAccordion = (key) => {
     setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -43,17 +57,213 @@ export function Phase2UiShowcase() {
       <div className="border-b border-border pb-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            PrepForge — Phase 2 UI primitive showcase
+            PrepForge — Phase 2 UI, navigation &amp; layout showcase
           </h1>
           <Badge tone="cobalt" size="md">
-            Phase 2A + 2B verification
+            Phase 2A + 2B + 2C + 2D verification
           </Badge>
         </div>
         <p className="mt-1.5 max-w-prose text-sm text-ink-secondary">
-          Temporary verification harness demonstrating foundational primitives (2A) and advanced
-          interactive primitives (2B: Tabs, AccordionItem, Modal).
+          Temporary verification harness demonstrating foundational primitives (2A), interactive
+          primitives (2B), navigation components (2C), and application layout shells (2D).
         </p>
       </div>
+
+      {/* Phase 2D Section */}
+      <Card
+        header={
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-ink">
+              Phase 2D — Application Layouts
+            </h2>
+            <Badge tone="cobalt">4 layout shells</Badge>
+          </div>
+        }
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Card variant="muted" padding="sm">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-ink">PublicLayout</h3>
+              <Badge tone="neutral">/</Badge>
+            </div>
+            <p className="mt-1.5 text-xs text-ink-secondary">
+              PublicHeader, flexible main region, and bottom-anchored PublicFooter.
+            </p>
+            <div className="mt-3">
+              <Button as={Link} to="/layout-preview/public" variant="secondary" size="sm">
+                Open PublicLayout demo
+              </Button>
+            </div>
+          </Card>
+
+          <Card variant="muted" padding="sm">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-ink">AuthLayout</h3>
+              <Badge tone="neutral">/login, /register</Badge>
+            </div>
+            <p className="mt-1.5 text-xs text-ink-secondary">
+              Split-screen desktop context panel + focused form column; single-column on mobile.
+            </p>
+            <div className="mt-3">
+              <Button as={Link} to="/layout-preview/auth" variant="secondary" size="sm">
+                Open AuthLayout demo
+              </Button>
+            </div>
+          </Card>
+
+          <Card variant="muted" padding="sm">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-ink">AppLayout</h3>
+              <Badge tone="neutral">/dashboard, /setup, /results</Badge>
+            </div>
+            <p className="mt-1.5 text-xs text-ink-secondary">
+              Persistent desktop AppSidebar, responsive drawer, AppTopBar title &amp; action slot.
+            </p>
+            <div className="mt-3">
+              <Button as={Link} to="/layout-preview/app" variant="secondary" size="sm">
+                Open AppLayout demo
+              </Button>
+            </div>
+          </Card>
+
+          <Card variant="booth" padding="sm">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-booth-ink">InterviewLayout</h3>
+              <Badge tone="emerald">/interview/:sessionId</Badge>
+            </div>
+            <p className="mt-1.5 text-xs text-slate-300">
+              Full-viewport dark acoustic booth (#141923) with InterviewTopBar and no sidebar.
+            </p>
+            <div className="mt-3">
+              <Button
+                as={Link}
+                to="/layout-preview/interview"
+                variant="ghost"
+                size="sm"
+                className="border border-booth-border bg-booth-surface text-booth-ink hover:bg-booth-border hover:text-white"
+              >
+                Open InterviewLayout demo
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </Card>
+
+      {/* Phase 2C Section */}
+      <Card
+        header={
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-ink">
+              Phase 2C — BrandMark &amp; Navigation Components
+            </h2>
+            <Badge tone="cobalt">6 navigation components</Badge>
+          </div>
+        }
+      >
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
+              <p className="text-xs font-medium text-ink-muted">BrandMark (light, tagline, compact)</p>
+              <div className="flex flex-wrap items-center gap-6">
+                <BrandMark to="/" showTagline />
+                <BrandMark to="/" compact />
+              </div>
+            </div>
+            <div className="rounded-lg border border-booth-border bg-booth-bg p-4 space-y-3">
+              <p className="text-xs font-medium text-slate-400">BrandMark (dark booth variant)</p>
+              <div className="flex flex-wrap items-center gap-6">
+                <BrandMark to="/" variant="dark" showTagline />
+                <BrandMark to="/" variant="dark" compact />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink-muted">PublicHeader preview</p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setPreviewAuthed((prev) => !prev)}
+              >
+                {previewAuthed ? 'Switch to guest header' : 'Switch to authenticated header'}
+              </Button>
+            </div>
+            <div className="overflow-hidden rounded-lg border border-border">
+              <PublicHeader isAuthenticated={previewAuthed} />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink-muted">
+                AppTopBar &amp; AppSidebar mobile drawer preview
+              </p>
+              <div className="flex items-center gap-2">
+                {logoutClicks > 0 && (
+                  <Badge tone="neutral">Logout callback: {logoutClicks}</Badge>
+                )}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setPreviewSidebarOpen(true)}
+                >
+                  Open sidebar drawer
+                </Button>
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-lg border border-border">
+              <AppTopBar
+                pageTitle="Dashboard preview"
+                sidebarOpen={previewSidebarOpen}
+                onOpenSidebar={() => setPreviewSidebarOpen(true)}
+                action={
+                  <Button variant="primary" size="sm">
+                    New interview
+                  </Button>
+                }
+              />
+            </div>
+            <div className="lg:hidden">
+              <AppSidebar
+                user={{ name: 'Alex Chen', email: 'alex.chen@prepforge.demo' }}
+                mobileOpen={previewSidebarOpen}
+                onCloseMobile={() => setPreviewSidebarOpen(false)}
+                onLogout={() => setLogoutClicks((n) => n + 1)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-medium text-ink-muted">
+                InterviewTopBar (dark acoustic booth styling)
+              </p>
+              {endClicks > 0 && (
+                <Badge tone="crimson">End session callback: {endClicks}</Badge>
+              )}
+            </div>
+            <div className="overflow-hidden rounded-lg border border-booth-border">
+              <InterviewTopBar
+                sessionTitle="Senior Frontend Engineer — Stripe"
+                currentStep={2}
+                totalSteps={5}
+                formattedTime="24:18"
+                isPaused={previewPaused}
+                onTogglePause={() => setPreviewPaused((prev) => !prev)}
+                onRequestEnd={() => setEndClicks((n) => n + 1)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-ink-muted">PublicFooter preview</p>
+            <div className="overflow-hidden rounded-lg border border-border">
+              <PublicFooter />
+            </div>
+          </div>
+        </div>
+      </Card>
 
       {/* Phase 2B Section */}
       <Card

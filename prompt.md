@@ -170,7 +170,9 @@ InterveuAI/
         │   └── NotFoundPage.jsx
         ├── services/                 # Mock async service adapters (FastAPI integration boundary)
         │   ├── authService.js        # Mock login, register, logout, getCurrentUser
-        │   ├── interviewService.js   # Create session with materials, fetch questions, submit & score session
+        │   ├── sessionStorage.js     # Shared localStorage session store, baseline seeding, and sanitization
+        │   ├── interviewSetupService.js # Mock interview setup validation and prepared session creation
+        │   ├── interviewService.js   # Session lifecycle guards, questions, answers, pause/resume, results
         │   └── dashboardService.js   # Fetch dashboard stats, session history, recommendations
         └── utils/                    # Pure helper functions (no React or side effects)
             ├── formatters.js         # Duration, date, file size, score band, and progress formatters
